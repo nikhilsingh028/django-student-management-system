@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 from django.core.validators import MinValueValidator
 from decimal import Decimal
+from django.conf import settings
 
 class StudentManager(models.Manager):
 
@@ -240,4 +241,47 @@ class Marks(models.Model):
 
     def __str__(self):
         return f"{self.student.name} - {self.exam_name}"
-    
+
+
+
+class UserProfile(models.Model):
+
+    ROLE_CHOICES = [
+        ("ADMIN", "Admin"),
+        ("TEACHER", "Teacher"),
+        ("STUDENT", "Student"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="user_profile"
+    )
+
+    role = models.CharField(
+        max_length=10,
+        choices=ROLE_CHOICES,
+        default="STUDENT"
+    )
+
+    student = models.OneToOneField(
+        Student,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="user_account"
+    )
+
+    teacher = models.OneToOneField(
+        Teacher,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="user_account"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.role}"
+   

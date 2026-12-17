@@ -12,8 +12,14 @@ from .serializers import AttendanceSerializer, MarksSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+
+from .serializers import TeacherRegistrationSerializer
+from rest_framework.permissions import IsAdminUser
+
+
 from .serializers import StudentSerializer
-from .models import Student, Teacher, StudentUpload, StudentProfile
+from rest_framework.permissions import AllowAny
+from .serializers import StudentRegistrationSerializer
 from .forms import (
     StudentUploadForm,
     StudentForm,
@@ -27,6 +33,18 @@ from .forms import (
     RegisterForm,
     StudentUploadForm,
 )
+
+from .models import (
+    Student,
+    Teacher,
+    Course,
+    StudentProfile,
+    StudentUpload,
+    Attendance,
+    Marks,
+)
+
+from .permissions import IsAdminRole
 
 def student_list(request):
 
@@ -595,3 +613,228 @@ class MarksDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     ).all()
 
     serializer_class = MarksSerializer
+
+
+
+class StudentAttendanceReportAPIView(APIView):
+
+    def get(self, request, student_id):
+
+        student = get_object_or_404(
+            Student,
+            id=student_id
+        )
+
+        records = Attendance.objects.filter(
+            student=student
+        )
+
+        summary = records.aggregate(
+            total_classes=Count("id"),
+            present_classes=Count(
+                "id",
+                filter=Q(status="PRESENT")
+            ),
+            absent_classes=Count(
+                "id",
+                filter=Q(status="ABSENT")
+            ),
+            late_classes=Count(
+                "id",
+                filter=Q(status="LATE")
+            )
+        )
+
+        total = summary["total_classes"]
+        attended = (
+            summary["present_classes"]
+            + summary["late_classes"]
+        )
+
+        percentage = (
+            round((attended / total) * 100, 2)
+            if total > 0 else 0
+        )
+
+        return Response({
+            "student_id": student.id,
+            "student_name": student.name,
+            "total_classes": total,
+            "present_classes": summary["present_classes"],
+            "absent_classes": summary["absent_classes"],
+            "late_classes": summary["late_classes"],
+            "attended_classes": attended,
+            "attendance_percentage": percentage
+        })
+
+
+class StudentMarksReportAPIView(APIView):
+
+    def get(self, request, student_id):
+
+        student = get_object_or_404(
+            Student,
+            id=student_id
+        )
+
+        marks_records = Marks.objects.filter(
+            student=student
+        ).select_related("course")
+
+        total_obtained = sum(
+            (record.marks_obtained for record in marks_records),
+            Decimal("0.00")
+        )
+
+        total_maximum = sum(
+            (record.total_marks for record in marks_records),
+            Decimal("0.00")
+        )
+
+        percentage = (
+            round(float(total_obtained / total_maximum * 100), 2)
+            if total_maximum > 0 else 0
+        )
+
+        examinations = []
+
+        for record in marks_records:
+            examinations.append({
+                "exam_name": record.exam_name,
+                "course": record.course.name,
+                "marks_obtained": float(record.marks_obtained),
+                "total_marks": float(record.total_marks),
+                "percentage": round(float(record.percentage()), 2),
+                "result": record.result(),
+                "exam_date": record.exam_date
+            })
+
+        return Response({
+            "student_id": student.id,
+            "student_name": student.name,
+            "total_obtained": float(total_obtained),
+            "total_maximum": float(total_maximum),
+            "overall_percentage": percentage,
+            "examinations": examinations
+        })
+
+
+class TeacherDashboardAPIView(APIView):
+
+    def get(self, request, teacher_id):
+
+        teacher = get_object_or_404(
+            Teacher,
+            id=teacher_id
+        )
+
+        students = (
+            Student.objects
+            .filter(teacher=teacher)
+            .prefetch_related("courses")
+            .annotate(
+                attendance_count=Count(
+                    "attendance_records",
+                    distinct=True
+                ),
+                marks_count=Count(
+                    "marks_records",
+                    distinct=True
+                )
+            )
+            .order_by("name")
+        )
+
+        student_data = []
+
+        for student in students:
+            student_data.append({
+                "student_id": student.id,
+                "student_name": student.name,
+                "email": student.email,
+                "courses": [
+                    course.name for course in student.courses.all()
+                ],
+                "attendance_records": student.attendance_count,
+                "examination_records": student.marks_count
+            })
+
+        return Response({
+            "teacher_id": teacher.id,
+            "teacher_name": teacher.name,
+            "subject": teacher.subject,
+            "total_students": len(student_data),
+            "students": student_data
+        })
+
+
+
+
+class AdminDashboardAPIView(APIView):
+    permission_classes = [IsAdminRole]
+    def get(self, request):
+
+        total_students = Student.objects.count()
+        total_teachers = Teacher.objects.count()
+        total_courses = Course.objects.count()
+
+        total_attendance = Attendance.objects.count()
+
+        present_count = Attendance.objects.filter(
+            status="PRESENT"
+        ).count()
+
+        absent_count = Attendance.objects.filter(
+            status="ABSENT"
+        ).count()
+
+        late_count = Attendance.objects.filter(
+            status="LATE"
+        ).count()
+
+        total_exams = Marks.objects.count()
+
+        total_marks = Marks.objects.aggregate(
+            obtained=Count("id")
+        )
+
+        return Response({
+            "students": {
+                "total": total_students
+            },
+
+            "teachers": {
+                "total": total_teachers
+            },
+
+            "courses": {
+                "total": total_courses
+            },
+
+            "attendance": {
+                "total_records": total_attendance,
+                "present": present_count,
+                "absent": absent_count,
+                "late": late_count
+            },
+
+            "examinations": {
+                "total_records": total_exams
+            }
+        })
+
+
+
+class StudentRegistrationAPIView(generics.CreateAPIView):
+
+    serializer_class = StudentRegistrationSerializer
+
+    permission_classes = [AllowAny]
+
+
+
+class TeacherRegistrationAPIView(generics.CreateAPIView):
+
+    serializer_class = TeacherRegistrationSerializer
+
+    permission_classes = [IsAdminUser]

@@ -128,6 +128,41 @@ urlpatterns = [
     name="marks-detail-api"
   ),
 
+  path(
+    "api/students/<int:student_id>/attendance-report/",
+    views.StudentAttendanceReportAPIView.as_view(),
+    name="student-attendance-report"
+  ),
+
+  path(
+    "api/students/<int:student_id>/marks-report/",
+    views.StudentMarksReportAPIView.as_view(),
+    name="student-marks-report"
+  ),
+
+  path(
+    "api/teachers/<int:teacher_id>/dashboard/",
+    views.TeacherDashboardAPIView.as_view(),
+    name="teacher-dashboard-api"
+  ),
+
+  path(
+    "api/admin-dashboard/",
+    views.AdminDashboardAPIView.as_view(),
+    name="admin-dashboard-api"
+  ),
+
+  path(
+    "api/register/",
+    views.StudentRegistrationAPIView.as_view(),
+    name="student-registration"
+  ),
+
+  path(
+    "api/teachers/register/",
+    views.TeacherRegistrationAPIView.as_view(),
+    name="teacher-registration"
+  ),
 ]
 
 
