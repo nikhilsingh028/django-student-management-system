@@ -130,3 +130,22 @@
 2026-12-17 15:27:54,954 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
 2026-12-17 15:28:41,894 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\config\settings.py changed, reloading.
 2026-12-17 15:28:43,318 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 15:54:25,979 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\signals.py changed, reloading.
+2026-12-17 15:54:27,897 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 15:55:14,585 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\signals.py changed, reloading.
+2026-12-17 15:55:16,041 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 15:55:41,844 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\signals.py changed, reloading.
+2026-12-17 15:55:43,258 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:03:16,455 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\apps.py changed, reloading.
+2026-12-17 16:03:20,192 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:13:34,312 - INFO - django.server - "GET /?utm_source=chatgpt.com HTTP/1.1" 200 1480
+2026-12-17 16:14:00,560 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:14:03,522 - INFO - django.server - "GET /?utm_source=chatgpt.com HTTP/1.1" 200 1480
+2026-12-17 16:15:49,767 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\models.py changed, reloading.
+2026-12-17 16:15:49,780 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\models.py changed, reloading.
+2026-12-17 16:15:52,484 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:15:52,506 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:15:54,272 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\models.py changed, reloading.
+2026-12-17 16:15:54,424 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\models.py changed, reloading.
+2026-12-17 16:15:56,075 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 16:15:56,216 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
