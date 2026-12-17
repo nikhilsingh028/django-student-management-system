@@ -13,10 +13,10 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-
+from django.http import Http404
 from .serializers import TeacherRegistrationSerializer
 from rest_framework.permissions import IsAdminUser
-
+from rest_framework.exceptions import PermissionDenied
 
 from .serializers import StudentSerializer
 from rest_framework.permissions import AllowAny
@@ -48,6 +48,18 @@ from .models import (
 )
 
 from .permissions import IsAdminRole
+
+def get_logged_in_teacher(user):
+    profile = get_object_or_404(
+        UserProfile,
+        user=user,
+        role="TEACHER"
+    )
+
+    if profile.teacher is None:
+        raise Http404("Teacher profile is not linked.")
+
+    return profile.teacher
 
 def student_list(request):
 
@@ -956,3 +968,79 @@ class MyMarksReportAPIView(APIView):
             "overall_percentage": percentage,
             "examinations": marks_data
         })    
+
+class TeacherStudentListAPIView(generics.ListAPIView):
+
+    serializer_class = StudentSerializer
+    permission_classes = [IsAuthenticated, IsTeacherRole]
+
+    def get_queryset(self):
+
+        teacher = get_logged_in_teacher(
+            self.request.user
+        )
+
+        return Student.objects.filter(
+            teacher=teacher
+        ).order_by("name")    
+
+
+class TeacherAttendanceAPIView(generics.ListCreateAPIView):
+
+    serializer_class = AttendanceSerializer
+    permission_classes = [IsAuthenticated, IsTeacherRole]
+
+    def get_queryset(self):
+
+        teacher = get_logged_in_teacher(
+            self.request.user
+        )
+
+        return Attendance.objects.filter(
+            student__teacher=teacher
+        ).select_related("student", "course")
+
+    def perform_create(self, serializer):
+
+        teacher = get_logged_in_teacher(
+            self.request.user
+        )
+
+        student = serializer.validated_data["student"]
+
+        if student.teacher_id != teacher.id:
+            raise PermissionDenied(
+                "You cannot mark attendance for this student."
+            )
+
+        serializer.save(marked_by=teacher)        
+
+class TeacherMarksAPIView(generics.ListCreateAPIView):
+
+    serializer_class = MarksSerializer
+    permission_classes = [IsAuthenticated, IsTeacherRole]
+
+    def get_queryset(self):
+
+        teacher = get_logged_in_teacher(
+            self.request.user
+        )
+
+        return Marks.objects.filter(
+            student__teacher=teacher
+        ).select_related("student", "course")
+
+    def perform_create(self, serializer):
+
+        teacher = get_logged_in_teacher(
+            self.request.user
+        )
+
+        student = serializer.validated_data["student"]
+
+        if student.teacher_id != teacher.id:
+            raise PermissionDenied(
+                "You cannot add marks for this student."
+            )
+
+        serializer.save()        

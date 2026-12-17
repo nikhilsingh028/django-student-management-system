@@ -181,6 +181,24 @@ urlpatterns = [
     views.MyMarksReportAPIView.as_view(),
     name="my-marks"
    ),
+
+   path(
+    "api/teacher/my-students/",
+    views.TeacherStudentListAPIView.as_view(),
+    name="teacher-my-students"
+   ),
+
+  path(
+    "api/teacher/attendance/",
+    views.TeacherAttendanceAPIView.as_view(),
+    name="teacher-attendance"
+  ),
+
+  path(
+    "api/teacher/marks/",
+    views.TeacherMarksAPIView.as_view(),
+    name="teacher-marks"
+  ),
 ]
 
 

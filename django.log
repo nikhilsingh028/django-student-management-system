@@ -486,3 +486,22 @@ NameError: name 'Course' is not defined
 2026-12-17 18:41:46,486 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
 2026-12-17 18:41:49,572 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\urls.py changed, reloading.
 2026-12-17 18:41:51,755 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:48:21,528 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:48:24,462 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:48:38,080 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:48:40,871 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:49:04,064 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:49:06,779 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:49:16,156 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:49:18,733 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:50:00,516 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:50:02,940 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:50:14,913 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:50:17,546 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:50:41,662 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:50:43,807 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:50:45,429 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:50:47,343 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:51:32,506 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:51:34,729 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
+2026-12-17 18:52:01,706 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
