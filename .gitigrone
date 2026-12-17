@@ -25,3 +25,8 @@ media/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+.env
+venv/
+__pycache__/
+*.py[cod]

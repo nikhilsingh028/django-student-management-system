@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 from .models import Student
 
@@ -6,7 +7,29 @@ class StudentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Student
-        fields = "__all__"
+
+        fields = [
+            "id",
+            "name",
+            "email",
+            "age",
+            "course",
+            "phone",
+            "created_at",
+            "teacher",
+            "courses",
+        ]
+
+        read_only_fields = ["id", "created_at"]
+
+    def validate_age(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Student age must be greater than zero."
+            )
+
+        return value
+
 
 # ModelSerializer -> It automatically creates serializer fields based on your Django model.
 

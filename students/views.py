@@ -1,42 +1,64 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Count, Avg
-
-from .forms import StudentUploadForm
-from django.db import models
-
+from django.http import HttpResponse
+from django.core.paginator import Paginator
+from django.views.generic import CreateView
+from django.urls import reverse_lazy
+from django.contrib import messages
+from django import forms
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-
 from .serializers import StudentSerializer
+from .models import Student, Teacher, StudentUpload, StudentProfile
+from .forms import (
+    StudentUploadForm,
+    StudentForm,
+    ContactForm,
+    RegisterForm,
+)
+from .forms import (
+    StudentForm,
+    StudentAdmissionForm,
+    ContactForm,
+    RegisterForm,
+    StudentUploadForm,
+)
 
+def student_list(request):
 
-from .models import Student, Teacher
-from .forms import StudentForm
-from .forms import ContactForm
+    # Get search query from URL
+    query = request.GET.get("q", "")
 
-from django.http import HttpResponse
+    # Get all students
+    students = Student.objects.all().order_by("-created_at")
 
+    # Apply search
+    if query:
+        students = students.filter(
+            Q(name__icontains=query) |
+            Q(email__icontains=query) |
+            Q(course__icontains=query)
+        )
 
-from django.views.generic import CreateView
-from django.urls import reverse_lazy
+    # Pagination: 10 students per page
+    paginator = Paginator(students, 10)
 
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView
+    page_number = request.GET.get("page")
 
-from .forms import RegisterForm
-from django.contrib import messages
+    page_obj = paginator.get_page(page_number)
 
-from django.core.paginator import Paginator
-from django.views.generic import ListView
+    context = {
+        "students": page_obj.object_list,
+        "page_obj": page_obj,
+        "query": query
+    }
 
-
-from .models import StudentUpload
-import logging
-logger = logging.getLogger("students")
-
-from .models import StudentProfile
-
+    return render(
+        request,
+        "students/student_list.html",
+        context
+    )
 
 
 # DASHBOARD
@@ -53,27 +75,6 @@ def dashboard(request):
 
     return render(request, "students/dashboard.html", context)
 
-
-# READ: DISPLAY ALL STUDENTS + SEARCH
-def student_list(request):
-
-    query = request.GET.get("q", "")
-
-    students = Student.objects.all().order_by("-created_at")
-
-    if query:
-        students = students.filter(
-            Q(name__icontains=query) |
-            Q(email__icontains=query) |
-            Q(course__icontains=query)
-        )
-
-    context = {
-        "students": students,
-        "query": query
-    }
-
-    return render(request, "students/student_list.html", context)
 
 
 # CREATE: ADD STUDENT
@@ -102,18 +103,7 @@ def student_create(request):
         }
     )
 
-'''
-# READ: STUDENT DETAILS
-def student_detail(request, student_id):
 
-    student = get_object_or_404(Student, id=student_id)
-
-    return render(
-        request,
-        "students/student_detail.html",
-        {"student": student}
-    )
-'''
 def student_detail(request, student_id):
 
     try:
@@ -234,26 +224,6 @@ def contact_view(request):
         {"form": form}
     )
 
-
-def clean(self):
-
-    cleaned_data = super().clean()
-
-    age = cleaned_data.get("age")
-    course = cleaned_data.get("course")
-
-    if age is not None and course is not None:
-
-        if course.lower() == "python" and age < 18:
-
-            raise forms.ValidationError(
-                "Python course admission requires age 18 or above."
-            )
-
-    return cleaned_data
-
-
-
 def student_edit(request, student_id):
 
     student = get_object_or_404(
@@ -302,19 +272,6 @@ class StudentCreateView(CreateView):
     success_url = reverse_lazy("student_list")
 
 '''
-
-
-
-class StudentListView(LoginRequiredMixin, ListView):
-
-    model = Student
-
-    template_name = "students/student_list.html"
-
-    context_object_name = "students"
-
-    login_url = "/accounts/login/" 
-
 
 def register_view(request):
 
@@ -378,8 +335,6 @@ def set_session_expiry(request):
     return HttpResponse("Session expiry set to 10 minutes!")
 
 
-from django.http import HttpResponse
-
 def create_cookie(request):
     response = HttpResponse("Cookie created successfully!")
 
@@ -430,37 +385,6 @@ def all_messages(request):
 
     return redirect("message_page")
 
-
-def student_list(request):
-
-    # Get all students
-    students = Student.objects.all().order_by("id")
-
-    # Create paginator: 10 students per page
-    paginator = Paginator(students, 10)
-
-    # Get page number from URL
-    page_number = request.GET.get("page")
-
-    # Get the requested page
-    page_obj = paginator.get_page(page_number)
-
-    return render(
-        request,
-        "students/student_list.html",
-        {"page_obj": page_obj}
-    )    
-
-
-class StudentListView(ListView):
-
-    model = Student
-
-    template_name = "students/student_list.html"
-
-    context_object_name = "students"
-
-    paginate_by = 10
 
 
 def upload_student_file(request):
@@ -627,13 +551,12 @@ class StudentDetailAPIView(APIView):
 
 
     # DELETE: Delete student
+   
     def delete(self, request, pk):
-
         student = get_object_or_404(Student, pk=pk)
 
         student.delete()
 
         return Response(
-            {"message": "Student deleted successfully"},
             status=status.HTTP_204_NO_CONTENT
         )

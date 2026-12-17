@@ -1,7 +1,26 @@
+
 from django.db import models
 
 
+class StudentManager(models.Manager):
+
+    def adults(self):
+        return self.filter(age__gte=18)
+
+    def minors(self):
+        return self.filter(age__lt=18)
+
+    def by_course(self, course_name):
+        return self.filter(course__iexact=course_name)
+
+    def total_students(self):
+        return self.count()
+
+
 class Student(models.Model):
+
+    objects = StudentManager()
+
     name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     age = models.PositiveIntegerField()
@@ -25,6 +44,31 @@ class Student(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Student2(models.Model):
+
+    name = models.CharField(max_length=100)
+
+    marks1 = models.PositiveIntegerField(default=0)
+    marks2 = models.PositiveIntegerField(default=0)
+    marks3 = models.PositiveIntegerField(default=0)
+
+    def total_marks(self):
+        return self.marks1 + self.marks2 + self.marks3
+
+    def percentage(self):
+
+        total = self.total_marks()
+
+        return (total / 300) * 100
+
+    def result(self):
+
+        if self.percentage() >= 40:
+            return "Pass"
+
+        return "Fail"        
 
 
 class StudentProfile(models.Model):

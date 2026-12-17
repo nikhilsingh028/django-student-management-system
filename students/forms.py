@@ -1,17 +1,15 @@
+
 from django import forms
-
-from .models import Student
-
-from .models import StudentUpload
-
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 
+from .models import Student, StudentUpload
 
+
+# 1. Student Form
 class StudentForm(forms.ModelForm):
 
     class Meta:
-
         model = Student
 
         fields = [
@@ -23,7 +21,6 @@ class StudentForm(forms.ModelForm):
         ]
 
         widgets = {
-
             "name": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Enter student name"
@@ -48,9 +45,28 @@ class StudentForm(forms.ModelForm):
                 "class": "form-control",
                 "placeholder": "Enter phone number"
             }),
-
         }
 
+
+# 2. Student Admission Form with custom validation
+class StudentAdmissionForm(StudentForm):
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        age = cleaned_data.get("age")
+        course = cleaned_data.get("course")
+
+        if age is not None and course is not None:
+            if course.lower() == "python" and age < 18:
+                raise forms.ValidationError(
+                    "Python course admission requires age 18 or above."
+                )
+
+        return cleaned_data
+
+
+# 3. Contact Form
 class ContactForm(forms.Form):
 
     name = forms.CharField(
@@ -65,9 +81,10 @@ class ContactForm(forms.Form):
     message = forms.CharField(
         widget=forms.Textarea,
         label="Your Message"
-    )  
+    )
 
 
+# 4. Registration Form
 class RegisterForm(UserCreationForm):
 
     email = forms.EmailField(required=True)
@@ -80,24 +97,10 @@ class RegisterForm(UserCreationForm):
             "email",
             "password1",
             "password2"
-        ]     
+        ]
 
 
-class StudentUploadForm(forms.ModelForm):
-
-    class Meta:
-        model = StudentUpload
-
-        fields = [
-            "name",
-            "profile_picture",
-            "document"
-        ]     
-
-from django import forms
-from .models import StudentUpload
-
-
+# 5. Student Upload Form
 class StudentUploadForm(forms.ModelForm):
 
     class Meta:
@@ -114,7 +117,6 @@ class StudentUploadForm(forms.ModelForm):
         image = self.cleaned_data.get("profile_picture")
 
         if image:
-
             allowed_extensions = [
                 ".jpg", ".jpeg", ".png", ".webp"
             ]
@@ -138,7 +140,6 @@ class StudentUploadForm(forms.ModelForm):
         document = self.cleaned_data.get("document")
 
         if document:
-
             allowed_extensions = [".pdf", ".docx"]
 
             extension = "." + document.name.rsplit(".", 1)[-1].lower()
@@ -153,4 +154,4 @@ class StudentUploadForm(forms.ModelForm):
                     "Document size must be less than 5 MB."
                 )
 
-        return document                
+        return document
