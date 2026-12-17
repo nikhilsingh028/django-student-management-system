@@ -1,6 +1,8 @@
 
 from django.db import models
-
+from django.db.models import Q
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 
 class StudentManager(models.Manager):
 
@@ -179,4 +181,63 @@ class Attendance(models.Model):
 
     def __str__(self):
         return f"{self.student.name} - {self.date} - {self.status}"
+
+
+class Marks(models.Model):
+
+    student = models.ForeignKey(
+        Student,
+        on_delete=models.CASCADE,
+        related_name="marks_records"
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name="marks_records"
+    )
+
+    exam_name = models.CharField(max_length=100)
+
+    marks_obtained = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))]
+    )
+
+    total_marks = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))]
+    )
+
+    exam_date = models.DateField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "course", "exam_name"],
+                name="unique_student_course_exam"
+            )
+        ]
+        ordering = ["-exam_date"]
+
+    def percentage(self):
+        if self.total_marks <= 0:
+            return 0
+
+        return (
+            self.marks_obtained / self.total_marks
+        ) * 100
+
+    def result(self):
+        if self.percentage() >= 40:
+            return "Pass"
+
+        return "Fail"
+
+    def __str__(self):
+        return f"{self.student.name} - {self.exam_name}"
     

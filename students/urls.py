@@ -102,6 +102,32 @@ urlpatterns = [
         views.StudentDetailAPIView.as_view(),
         name="student-detail-api"
     ),
+
+
+  path(
+    "api/attendance/",
+    views.AttendanceListCreateAPIView.as_view(),
+    name="attendance-api"
+  ),
+
+  path(
+    "api/attendance/<int:pk>/",
+    views.AttendanceDetailAPIView.as_view(),
+    name="attendance-detail-api"
+  ),
+
+  path(
+    "api/marks/",
+    views.MarksListCreateAPIView.as_view(),
+    name="marks-api"
+  ),
+
+  path(
+    "api/marks/<int:pk>/",
+    views.MarksDetailAPIView.as_view(),
+    name="marks-detail-api"
+  ),
+
 ]
 
 

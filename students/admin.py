@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import StudentUpload
 from .models import Student
-
+from .models import Attendance, Marks
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
@@ -36,3 +36,50 @@ class StudentAdmin(admin.ModelAdmin):
 
 
 admin.site.register(StudentUpload)    
+
+
+@admin.register(Attendance)
+class AttendanceAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "student",
+        "course",
+        "date",
+        "status",
+        "marked_by",
+    )
+
+    list_filter = ("status", "date", "course")
+
+    search_fields = (
+        "student__name",
+        "student__email",
+        "course__name",
+    )
+
+    ordering = ("-date",)
+
+
+@admin.register(Marks)
+class MarksAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "student",
+        "course",
+        "exam_name",
+        "marks_obtained",
+        "total_marks",
+        "exam_date",
+    )
+
+    list_filter = ("course", "exam_name", "exam_date")
+
+    search_fields = (
+        "student__name",
+        "student__email",
+        "exam_name",
+    )
+
+    ordering = ("-exam_date",)

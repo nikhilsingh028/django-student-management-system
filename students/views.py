@@ -6,6 +6,9 @@ from django.views.generic import CreateView
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django import forms
+from rest_framework import generics
+from .models import Attendance, Marks
+from .serializers import AttendanceSerializer, MarksSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -560,3 +563,35 @@ class StudentDetailAPIView(APIView):
         return Response(
             status=status.HTTP_204_NO_CONTENT
         )
+
+
+class AttendanceListCreateAPIView(generics.ListCreateAPIView):
+    queryset = Attendance.objects.select_related(
+        "student", "course", "marked_by"
+    ).all()
+
+    serializer_class = AttendanceSerializer
+
+
+class AttendanceDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Attendance.objects.select_related(
+        "student", "course", "marked_by"
+    ).all()
+
+    serializer_class = AttendanceSerializer
+
+
+class MarksListCreateAPIView(generics.ListCreateAPIView):
+    queryset = Marks.objects.select_related(
+        "student", "course"
+    ).all()
+
+    serializer_class = MarksSerializer
+
+
+class MarksDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Marks.objects.select_related(
+        "student", "course"
+    ).all()
+
+    serializer_class = MarksSerializer
