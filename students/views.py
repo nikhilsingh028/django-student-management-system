@@ -10,6 +10,7 @@ from rest_framework import generics
 from .models import Attendance, Marks
 from .serializers import AttendanceSerializer, MarksSerializer
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -20,6 +21,8 @@ from rest_framework.permissions import IsAdminUser
 from .serializers import StudentSerializer
 from rest_framework.permissions import AllowAny
 from .serializers import StudentRegistrationSerializer
+
+
 from .forms import (
     StudentUploadForm,
     StudentForm,
@@ -838,3 +841,118 @@ class TeacherRegistrationAPIView(generics.CreateAPIView):
     serializer_class = TeacherRegistrationSerializer
 
     permission_classes = [IsAdminUser]
+
+
+class MyStudentProfileAPIView(generics.RetrieveAPIView):
+
+    serializer_class = StudentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return Student.objects.get(
+            user_account__user=self.request.user
+        )
+
+
+
+class MyAttendanceReportAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        student = get_object_or_404(
+            Student,
+            user_account__user=request.user
+        )
+
+        attendance = Attendance.objects.filter(
+            student=student
+        )
+
+        report = attendance.aggregate(
+            total_classes=Count("id"),
+            present_classes=Count(
+                "id",
+                filter=Q(status="PRESENT")
+            ),
+            absent_classes=Count(
+                "id",
+                filter=Q(status="ABSENT")
+            ),
+            late_classes=Count(
+                "id",
+                filter=Q(status="LATE")
+            )
+        )
+
+        attended = (
+            report["present_classes"] +
+            report["late_classes"]
+        )
+
+        total = report["total_classes"]
+
+        percentage = (
+            round((attended / total) * 100, 2)
+            if total > 0 else 0
+        )
+
+        report["attended_classes"] = attended
+        report["attendance_percentage"] = percentage
+
+        return Response(report)    
+
+
+
+class MyMarksReportAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        student = get_object_or_404(
+            Student,
+            user_account__user=request.user
+        )
+
+        marks = Marks.objects.filter(
+            student=student
+        ).order_by("-exam_date")
+
+        total_obtained = sum(
+            item.marks_obtained for item in marks
+        )
+
+        total_marks = sum(
+            item.total_marks for item in marks
+        )
+
+        percentage = (
+            round(
+                (total_obtained / total_marks) * 100,
+                2
+            )
+            if total_marks > 0 else 0
+        )
+
+        marks_data = []
+
+        for item in marks:
+            marks_data.append({
+                "exam_name": item.exam_name,
+                "marks_obtained": item.marks_obtained,
+                "total_marks": item.total_marks,
+                "exam_date": item.exam_date,
+                "percentage": item.percentage(),
+                "result": item.result()
+            })
+
+        return Response({
+            "student_id": student.id,
+            "student_name": student.name,
+            "total_marks_obtained": total_obtained,
+            "maximum_marks": total_marks,
+            "overall_percentage": percentage,
+            "examinations": marks_data
+        })    

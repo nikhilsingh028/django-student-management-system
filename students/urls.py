@@ -163,6 +163,24 @@ urlpatterns = [
     views.TeacherRegistrationAPIView.as_view(),
     name="teacher-registration"
   ),
+
+  path(
+    "api/my-profile/",
+    views.MyStudentProfileAPIView.as_view(),
+    name="my-student-profile"
+  ),
+
+  path(
+    "api/my-attendance/",
+    views.MyAttendanceReportAPIView.as_view(),
+    name="my-attendance"
+   ),
+
+  path(
+    "api/my-marks/",
+    views.MyMarksReportAPIView.as_view(),
+    name="my-marks"
+   ),
 ]
 
 
