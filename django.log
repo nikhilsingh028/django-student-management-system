@@ -505,3 +505,4 @@ NameError: name 'Course' is not defined
 2026-12-17 18:51:32,506 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
 2026-12-17 18:51:34,729 - INFO - django.utils.autoreload - Watching for file changes with StatReloader
 2026-12-17 18:52:01,706 - INFO - django.utils.autoreload - C:\Users\Admin\django_course\students\views.py changed, reloading.
+2026-12-17 18:52:04,310 - INFO - django.utils.autoreload - Watching for file changes with StatReloader

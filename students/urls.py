@@ -199,6 +199,12 @@ urlpatterns = [
     views.TeacherMarksAPIView.as_view(),
     name="teacher-marks"
   ),
+
+  path(
+    "api/admin-dashboard/",
+    views.AdminDashboardAPIView.as_view(),
+    name="admin-dashboard"
+  ),
 ]
 
 

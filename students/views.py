@@ -1044,3 +1044,42 @@ class TeacherMarksAPIView(generics.ListCreateAPIView):
             )
 
         serializer.save()        
+
+class AdminDashboardAPIView(APIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        IsAdminRole
+    ]
+
+    def get(self, request):
+
+        total_students = Student.objects.count()
+        total_teachers = Teacher.objects.count()
+        total_courses = Course.objects.count()
+
+        attendance_stats = Attendance.objects.aggregate(
+            total=Count("id"),
+            present=Count(
+                "id",
+                filter=Q(status="PRESENT")
+            ),
+            absent=Count(
+                "id",
+                filter=Q(status="ABSENT")
+            ),
+            late=Count(
+                "id",
+                filter=Q(status="LATE")
+            )
+        )
+
+        total_marks_records = Marks.objects.count()
+
+        return Response({
+            "total_students": total_students,
+            "total_teachers": total_teachers,
+            "total_courses": total_courses,
+            "attendance": attendance_stats,
+            "total_marks_records": total_marks_records
+        })        
